@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:chycode-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+chycode:
+  workspace:
+    root: ${java.io.tmpdir}/chycode-test-workspace-${random.uuid}
+  crypto:
+    key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=

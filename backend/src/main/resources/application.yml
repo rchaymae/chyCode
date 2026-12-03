@@ -1,0 +1,66 @@
+server:
+  port: 8080
+  # Only reachable from this machine: with auth off and the local terminal on, anyone who can
+  # reach the API can run commands. Set SERVER_ADDRESS=0.0.0.0 only with auth or a docker sandbox.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: chycode
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chycode}
+    username: ${DB_USER:chycode}
+    password: ${DB_PASSWORD:chycode}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none        # the schema comes from Flyway (db/migration)
+  flyway:
+    enabled: true
+  ai:
+    model:
+      # Pick one provider per model type; "none" skips it, so OpenAI/Anthropic need no API key.
+      # This is only the default: saving settings in the UI (PUT /api/llm-settings) switches the agent's model.
+      chat: ollama          # ollama | openai | anthropic
+      embedding: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:qwen2.5-coder:7b}   # needs a model that supports tool calling
+          temperature: 0.2
+  mvc:
+    async:
+      request-timeout: 10m  # a single agent turn can take a while on a local model
+
+chycode:
+  workspace:
+    root: ${CHYCODE_WORKSPACE:./workspace}   # each project lives in <root>/<projectId>
+    seed-demo: true                          # fill an empty "demo" project with sample files on startup
+  agent:
+    memory-messages: 20
+  cors:
+    allowed-origins: ${CHYCODE_ALLOWED_ORIGINS:http://localhost:4200}
+  crypto:
+    # Base64 of 32 random bytes, used to encrypt stored API keys.
+    # Left empty, a key is generated once and kept in key-file.
+    key: ${CHYCODE_ENCRYPTION_KEY:}
+    key-file: ${CHYCODE_KEY_FILE:./.chycode-secret.key}
+  security:
+    # Off until the frontend has a login page. When on, every /api call needs "Authorization: Bearer <jwt>"
+    # from POST /api/auth/login (the terminal WebSocket takes ?access_token=).
+    auth-enabled: ${CHYCODE_AUTH_ENABLED:false}
+    jwt-secret: ${CHYCODE_JWT_SECRET:}        # at least 32 characters; empty = random per start
+    token-ttl: 12h
+  sandbox:
+    # local: run terminal commands as the backend's user, inside the project folder.
+    # docker: run them in a container from sandbox/Dockerfile (build it as chycode-sandbox first).
+    # disabled: no terminal.
+    mode: ${CHYCODE_SANDBOX:local}
+    image: chycode-sandbox
+    command-timeout: 10m

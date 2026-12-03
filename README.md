@@ -24,9 +24,31 @@ The UI starts in **sample mode** (`src/app/core/config.ts` → `mock: true`): a 
 
 ```bash
 docker compose up -d      # PostgreSQL + Ollama
+docker compose exec ollama ollama pull qwen2.5-coder:7b   # any model that supports tool calling
 cd backend
-./mvnw spring-boot:run    # or: mvn spring-boot:run
+mvn spring-boot:run
 ```
+
+Settings (environment variables, defaults in `backend/src/main/resources/application.yml`):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server |
+| `OLLAMA_MODEL` | `qwen2.5-coder:7b` | Chat model; it must support tool calling |
+| `CHYCODE_WORKSPACE` | `./workspace` | Each project's files live in `<workspace>/<projectId>` |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | the docker-compose Postgres | Database; Flyway creates the schema on start |
+| `CHYCODE_ENCRYPTION_KEY` | generated into `.chycode-secret.key` | Base64 of 32 bytes; encrypts saved API keys |
+| `CHYCODE_ALLOWED_ORIGINS` | `http://localhost:4200` | Origins allowed for CORS and the terminal WebSocket |
+| `CHYCODE_SANDBOX` | `local` | Terminal: `local` (shell on this machine, in the project folder), `docker` (in a `chycode-sandbox` container: `docker build -t chycode-sandbox sandbox`), or `disabled` |
+| `SERVER_ADDRESS` | `127.0.0.1` | The API only listens locally by default, since the terminal runs commands |
+| `CHYCODE_AUTH_ENABLED` | `false` | Require a JWT on every API call (turn on once the UI has a login page) |
+| `CHYCODE_JWT_SECRET` | random per start | HS256 secret for tokens, at least 32 characters |
+
+To try the real backend from the UI, set `mock: false` in `frontend/src/app/core/config.ts`. A `demo` project with the same sample files as sample mode is created on first start.
+
+The model in `application.yml` is only the default: saving the Settings page (`PUT /api/llm-settings`) switches the agent to Ollama, OpenAI or Anthropic right away. The API key is stored encrypted and never sent back to the browser.
+
+The agent can list folders, read files and search the project. When it wants to change a file it only **proposes** the change: the stream sends a `change` event with the before and after content, and nothing is written until you accept it in the UI (which saves it through `PUT /files`).
 
 ## API contract the frontend expects
 
@@ -41,6 +63,19 @@ cd backend
 | POST | `/api/projects/{id}/specs/{kind}/approve` | Approve a spec |
 | PUT | `/api/llm-settings` | Body `{provider, baseUrl, model, apiKey}` |
 | WS | `/api/ws/terminal/{id}` | Raw terminal data both ways |
+
+Also available, not used by the UI yet:
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET / POST | `/api/projects` | List projects / create one from `{name, id?}` |
+| GET / PATCH / DELETE | `/api/projects/{id}` | Read, rename (`{name}`) or remove a project (its folder stays on disk) |
+| GET | `/api/projects/{id}/specs/{kind}` | One spec |
+| GET / DELETE | `/api/projects/{id}/chat/history` | What the agent remembers of the conversation / start over |
+| GET | `/api/llm-settings` | Current settings; `apiKey` is always empty, `hasApiKey` says if one is saved |
+| POST | `/api/auth/register`, `/api/auth/login` | `{email, password}` → `{token, expiresAt}` (only enforced when auth is on) |
+
+Specs are plain files in the project, `.chycode/specs/{requirements,design,tasks}.md`, so the agent edits them like any other file. Approval is tied to the text: any later edit makes the spec a draft again. Markdown files in `.chycode/steering/` are project rules that the agent reads on every turn, along with the specs.
 
 Chat stream events (`AgentEvent` in `frontend/src/app/core/models.ts`):
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LlmSettings, Provider } from '../../core/models';
 import { PROVIDER_DEFAULTS, SettingsStore } from '../../core/state/settings.store';
@@ -14,7 +14,8 @@ export class SettingsComponent {
   private readonly store = inject(SettingsStore);
 
   protected readonly providers = Object.entries(PROVIDER_DEFAULTS).map(([id, p]) => ({ id: id as Provider, label: p.label }));
-  protected readonly draft = signal<LlmSettings>({ ...this.store.llm() });
+  // Follows the store, so settings loaded from the backend after this page opened still show up.
+  protected readonly draft = linkedSignal<LlmSettings>(() => ({ ...this.store.llm() }));
   protected readonly saved = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly needsKey = computed(() => PROVIDER_DEFAULTS[this.draft().provider].needsKey);

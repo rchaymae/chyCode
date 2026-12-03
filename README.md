@@ -24,9 +24,20 @@ The UI starts in **sample mode** (`src/app/core/config.ts` → `mock: true`): a 
 
 ```bash
 docker compose up -d      # PostgreSQL + Ollama
+docker compose exec ollama ollama pull qwen2.5-coder:7b   # any model that supports tool calling
 cd backend
-./mvnw spring-boot:run    # or: mvn spring-boot:run
+mvn spring-boot:run
 ```
+
+Settings (environment variables, defaults in `backend/src/main/resources/application.yml`):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server |
+| `OLLAMA_MODEL` | `qwen2.5-coder:7b` | Chat model; it must support tool calling |
+| `CHYCODE_WORKSPACE` | `./workspace` | Each project's files live in `<workspace>/<projectId>` |
+
+The agent can list folders, read files and search the project. When it wants to change a file it only **proposes** the change: the stream sends a `change` event with the before and after content, and nothing is written until you accept it in the UI (which saves it through `PUT /files`).
 
 ## API contract the frontend expects
 

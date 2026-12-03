@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: chycode
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chycode}
+    username: ${DB_USER:chycode}
+    password: ${DB_PASSWORD:chycode}
+  ai:
+    model:
+      # Pick one provider per model type; "none" skips it, so OpenAI/Anthropic need no API key.
+      chat: ollama          # ollama | openai | anthropic
+      embedding: none
+      image: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:qwen2.5-coder:7b}   # needs a model that supports tool calling
+          temperature: 0.2
+  mvc:
+    async:
+      request-timeout: 10m  # a single agent turn can take a while on a local model
+
+chycode:
+  workspace:
+    root: ${CHYCODE_WORKSPACE:./workspace}   # each project lives in <root>/<projectId>
+  agent:
+    memory-messages: 20

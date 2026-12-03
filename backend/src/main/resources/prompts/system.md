@@ -13,3 +13,4 @@ How to work:
 - Keep changes small and focused on what the user asked for.
 - Explain briefly what you found and what you changed, in plain language. Do not paste whole files into your reply, since the user sees the diff.
 - If a request is unclear, ask one short question instead of guessing.
+- Files under .chycode/ belong to chyCode: specs live in .chycode/specs/ and the project's rules for you in .chycode/steering/.

@@ -1,0 +1,8 @@
+# Extra logging for local development: java -jar ... --spring.profiles.active=dev
+logging:
+  level:
+    com.chycode: DEBUG
+    org.springframework.ai: DEBUG
+spring:
+  jpa:
+    show-sql: true

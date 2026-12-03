@@ -69,6 +69,10 @@ public class FileService {
         return entries;
     }
 
+    public boolean isDirectory(String projectId, String path) {
+        return Files.isDirectory(guard.resolve(projectId, path));
+    }
+
     public boolean exists(String projectId, String path) {
         return Files.isRegularFile(guard.resolve(projectId, path));
     }

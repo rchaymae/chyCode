@@ -6,8 +6,7 @@ import com.chycode.agent.tools.SearchTool;
 import com.chycode.agent.tools.WriteFileTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import com.chycode.llm.ChatClientFactory;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.stereotype.Service;
 import reactor.core.Disposable;
@@ -22,16 +21,14 @@ public class AgentService {
 
     private static final Logger log = LoggerFactory.getLogger(AgentService.class);
 
-    private final ChatClient chatClient;
+    private final ChatClientFactory chatClients;
     private final PromptBuilder prompts;
     private final Object[] tools;
 
-    public AgentService(ChatClient.Builder chatClientBuilder, ChatMemory chatMemory, PromptBuilder prompts,
+    public AgentService(ChatClientFactory chatClients, PromptBuilder prompts,
                         ReadFileTool readFile, ListDirectoryTool listDirectory, SearchTool search,
                         WriteFileTool writeFile) {
-        this.chatClient = chatClientBuilder
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .build();
+        this.chatClients = chatClients;
         this.prompts = prompts;
         this.tools = new Object[] {readFile, listDirectory, search, writeFile};
     }
@@ -39,7 +36,7 @@ public class AgentService {
     public Flux<AgentEvent> stream(String projectId, String message) {
         return Flux.create(sink -> {
             AgentRun run = new AgentRun(projectId, sink::next);
-            Disposable model = chatClient.prompt()
+            Disposable model = chatClients.current().prompt()
                     .system(prompts.system(projectId))
                     .user(message)
                     .tools(tools)
@@ -71,10 +68,10 @@ public class AgentService {
         String text = (root.getMessage() == null ? root.getClass().getSimpleName() : root.getMessage());
         String lower = text.toLowerCase();
         if (lower.contains("connection refused") || root instanceof java.net.ConnectException) {
-            return "Could not reach the model server. Is Ollama running? (" + text + ")";
+            return "Could not reach the model server. Is Ollama (or your provider) running, and is the base URL in Settings right? (" + text + ")";
         }
         if (lower.contains("not found") && lower.contains("model")) {
-            return "The model is not available in Ollama. Pull it first with `ollama pull <model>`. (" + text + ")";
+            return "The model is not available. For Ollama, pull it first with `ollama pull <model>`. (" + text + ")";
         }
         return "The agent stopped: " + text;
     }

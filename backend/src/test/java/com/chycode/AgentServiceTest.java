@@ -15,6 +15,7 @@ import com.chycode.agent.tools.ListDirectoryTool;
 import com.chycode.agent.tools.ReadFileTool;
 import com.chycode.agent.tools.SearchTool;
 import com.chycode.agent.tools.WriteFileTool;
+import com.chycode.llm.ChatClientFactory;
 import com.chycode.workspace.DiffService;
 import com.chycode.workspace.FileService;
 import com.chycode.workspace.PathGuard;
@@ -32,7 +33,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
@@ -167,7 +167,7 @@ class AgentServiceTest {
                     .build();
             PromptBuilder prompts = new PromptBuilder(new ByteArrayResource(
                     "You are chyCode in {projectId}.".getBytes(StandardCharsets.UTF_8)));
-            agent = new AgentService(ChatClient.builder(model), MessageWindowChatMemory.builder().build(), prompts,
+            agent = new AgentService(new ChatClientFactory(model, MessageWindowChatMemory.builder().build()), prompts,
                     new ReadFileTool(files), new ListDirectoryTool(files), new SearchTool(files),
                     new WriteFileTool(files, new DiffService()));
         }

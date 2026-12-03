@@ -8,16 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.context.ActiveProfiles;
 
-/** The app wires up with Ollama as the only chat model. The database is left out here. */
-@SpringBootTest(properties = {
-        "spring.autoconfigure.exclude="
-                + "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
-                + "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration,"
-                + "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration,"
-                + "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration",
-        "chycode.workspace.root=${java.io.tmpdir}/chycode-test-workspace"
-})
+/** The app wires up with Ollama as the only chat model, on an in-memory H2 database migrated by Flyway. */
+@SpringBootTest
+@ActiveProfiles("test")
 class ChyCodeApplicationTests {
 
     @Autowired

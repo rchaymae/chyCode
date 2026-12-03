@@ -18,6 +18,15 @@ export class SettingsStore {
 
   readonly llm = signal<LlmSettings>(this.load());
 
+  constructor() {
+    // With the backend, its saved settings are the source of truth (the model the agent really uses).
+    if (!API_CONFIG.mock) {
+      firstValueFrom(this.http.get<LlmSettings>(`${API_CONFIG.baseUrl}/llm-settings`))
+        .then(s => this.llm.set({ provider: s.provider, baseUrl: s.baseUrl, model: s.model, apiKey: '' }))
+        .catch(() => { /* keep the local fallback */ });
+    }
+  }
+
   async save(value: LlmSettings): Promise<void> {
     this.llm.set(value);
     try {

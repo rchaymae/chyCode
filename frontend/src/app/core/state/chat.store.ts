@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ChatService } from '../api/chat.service';
+import { API_CONFIG } from '../config';
 import { AgentEvent, ChatMessage, ProposedChange } from '../models';
 import { WorkspaceStore } from './workspace.store';
 
@@ -14,6 +15,23 @@ export class ChatStore {
   readonly messages = signal<ChatMessage[]>([]);
   readonly busy = signal(false);
   private abort?: AbortController;
+
+  constructor() {
+    // With the backend, show the conversation the agent remembers, so a reload does not look like a fresh chat.
+    if (!API_CONFIG.mock) {
+      fetch(`${API_CONFIG.baseUrl}/projects/${API_CONFIG.projectId}/chat/history`)
+        .then(r => (r.ok ? r.json() : []))
+        .then((history: { role: string; text: string }[]) => {
+          if (this.messages().length) return;
+          this.messages.set(
+            history
+              .filter(h => h.role === 'user' || h.role === 'assistant')
+              .map(h => ({ id: uid(), role: h.role as ChatMessage['role'], text: h.text, steps: [], changes: [] })),
+          );
+        })
+        .catch(() => { /* no history to show */ });
+    }
+  }
 
   async send(text: string): Promise<void> {
     const prompt = text.trim();

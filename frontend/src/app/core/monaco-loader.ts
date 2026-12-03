@@ -15,7 +15,16 @@ export function loadMonaco(): Promise<any> {
     script.src = 'assets/monaco/vs/loader.js';
     script.onerror = () => reject(new Error('Could not load the code editor.'));
     script.onload = () => {
-      w.require.config({ paths: { vs: 'assets/monaco/vs' } });
+      // Absolute URLs: Monaco's web workers cannot resolve the relative 'assets/...' path on their own.
+      const vs = new URL('assets/monaco/vs', document.baseURI).href;
+      w.MonacoEnvironment = {
+        getWorkerUrl: () =>
+          'data:text/javascript;charset=utf-8,' +
+          encodeURIComponent(
+            `self.MonacoEnvironment = { baseUrl: '${vs}/../' };` + `importScripts('${vs}/base/worker/workerMain.js');`,
+          ),
+      };
+      w.require.config({ paths: { vs } });
       w.require(['vs/editor/editor.main'], () => {
         defineTheme(w.monaco);
         resolve(w.monaco);

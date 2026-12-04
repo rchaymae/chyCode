@@ -53,6 +53,13 @@ export class ChatService {
       for (const word of text.split(/(\s+)/)) { guard(); onEvent({ type: 'token', text: word }); await sleep(18); }
     };
 
+    const skill = /^\/([a-z0-9-]+)/.exec(message.trim())?.[1];
+    if (skill) {
+      onEvent({ type: 'tool_call', id: 's0', tool: 'use_skill', summary: `Use skill ${skill}` });
+      await sleep(300); guard();
+      onEvent({ type: 'tool_result', id: 's0', ok: true, output: 'Loaded its instructions' });
+    }
+
     await say('Let me look at the current service first. ');
     onEvent({ type: 'tool_call', id: 's1', tool: 'read_file', summary: 'Read src/todo.service.ts' });
     await sleep(500); guard();

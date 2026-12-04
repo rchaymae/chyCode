@@ -99,6 +99,18 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void listsSkillsAndShowsOne() throws Exception {
+        mvc.perform(get("/api/projects/{id}/skills", "demo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.name == 'code-review')].source").value("builtin"));
+        mvc.perform(get("/api/projects/{id}/skills/{name}", "demo", "code-review"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.files[0]").value("checklist.md"));
+        mvc.perform(get("/api/projects/{id}/skills/{name}", "demo", "nope"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void specsAreSavedAsFilesAndEditsUndoApproval() throws Exception {
         String project = "specs-test";
         mvc.perform(get("/api/projects/{id}/specs", project))

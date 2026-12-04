@@ -1,4 +1,4 @@
-import { FileNode, SpecDoc } from '../models';
+import { FileNode, Skill, SpecDoc } from '../models';
 
 export const MOCK_TREE: FileNode[] = [
   {
@@ -48,6 +48,12 @@ export class TodoService {
 Ask the agent on the right to change something.
 `,
 };
+
+export const MOCK_SKILLS: Skill[] = [
+  { name: 'code-review', source: 'builtin', description: 'Review code for bugs, risky changes and unclear parts. Use when the user asks for a review, a second look, or "what\'s wrong with" a file or change.' },
+  { name: 'create-skill', source: 'builtin', description: 'Create a new chyCode skill for this project from what the user describes, saved in .chycode/skills/<name>/SKILL.md.' },
+  { name: 'write-tests', source: 'builtin', description: 'Write or extend automated tests for a file, function or feature, in the project\'s existing test framework and style.' },
+];
 
 export const MOCK_SPECS: SpecDoc[] = [
   {

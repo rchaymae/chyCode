@@ -59,13 +59,13 @@
 <div class="composer">
   <textarea
     rows="2"
-    placeholder="Ask the agent to build or change something"
+    placeholder="Ask the agent to build or change something, or type /skill-name"
     aria-label="Message to the agent"
     [value]="draft()"
     (input)="draft.set($any($event.target).value)"
     (keydown)="onKey($event)"></textarea>
   <div class="row">
-    <span class="hint">Enter to send · Shift+Enter for a new line</span>
+    <span class="hint">Enter to send · Shift+Enter for a new line · /name runs a skill</span>
     @if (chat.busy()) {
       <button type="button" class="btn" (click)="chat.stop()">Stop</button>
     } @else {

@@ -14,6 +14,8 @@ export class ChatStore {
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly busy = signal(false);
+  /** The message being typed; other panels can fill it, e.g. with /skill-name. */
+  readonly draft = signal('');
   private abort?: AbortController;
 
   constructor() {

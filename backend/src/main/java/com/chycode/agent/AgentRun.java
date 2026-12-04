@@ -30,7 +30,7 @@ public final class AgentRun {
         throw new IllegalStateException("Tool called outside an agent run");
     }
 
-    Map<String, Object> toolContext() {
+    public Map<String, Object> toolContext() {
         return Map.of(CONTEXT_KEY, this);
     }
 

@@ -111,6 +111,15 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void teamToolsNeedTheRunToken() throws Exception {
+        mvc.perform(get("/api/projects/{id}/agent/tools", "demo")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/projects/{id}/agent/tools/read_file", "demo")
+                        .header("X-Chycode-Team-Token", "guess")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"path\":\"README.md\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void specsAreSavedAsFilesAndEditsUndoApproval() throws Exception {
         String project = "specs-test";
         mvc.perform(get("/api/projects/{id}/specs", project))

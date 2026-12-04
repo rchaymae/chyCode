@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.chycode.agent.AgentEvent;
 import com.chycode.agent.AgentEvent.ProposedChange;
 import com.chycode.agent.AgentService;
+import com.chycode.team.TeamAgentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -24,11 +25,12 @@ import tools.jackson.databind.json.JsonMapper;
 class ChatControllerTest {
 
     AgentService agent = mock(AgentService.class);
+    TeamAgentService team = mock(TeamAgentService.class);
     MockMvc mvc;
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.standaloneSetup(new ChatController(agent, JsonMapper.builder().build())).build();
+        mvc = MockMvcBuilders.standaloneSetup(new ChatController(agent, team, JsonMapper.builder().build())).build();
     }
 
     @Test
@@ -65,6 +67,26 @@ class ChatControllerTest {
                         data:{"type":"done"}
 
                         """));
+    }
+
+    @Test
+    void teamModeStreamsTheAgentTeam() throws Exception {
+        when(team.stream("demo", "add a flag")).thenReturn(Flux.just("{\"type\":\"token\",\"text\":\"Planner: ok\"}", "{\"type\":\"done\"}"));
+
+        MvcResult started = mvc.perform(post("/api/projects/demo/chat/stream")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"add a flag\",\"mode\":\"team\"}"))
+                .andExpect(request().asyncStarted())
+                .andReturn();
+
+        mvc.perform(asyncDispatch(started))
+                .andExpect(content().string("""
+                        data:{"type":"token","text":"Planner: ok"}
+
+                        data:{"type":"done"}
+
+                        """));
+        verifyNoInteractions(agent);
     }
 
     @Test

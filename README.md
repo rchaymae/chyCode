@@ -75,6 +75,10 @@ Also available, not used by the UI yet:
 | GET | `/api/llm-settings` | Current settings; `apiKey` is always empty, `hasApiKey` says if one is saved |
 | POST | `/api/auth/register`, `/api/auth/login` | `{email, password}` → `{token, expiresAt}` (only enforced when auth is on) |
 
+## Agent team (Strands)
+
+Under the chat box, **Single agent** uses the Spring AI agent in the backend, and **Team** uses a planner, a coder and a reviewer built with [Strands Agents](https://strandsagents.com/) in `agents/`, a small Python service (Strands has no Java SDK). The team uses the same model settings, project context, skills and tools as the single agent, and its changes are proposed as diffs the same way. See [agents/README.md](agents/README.md) to run it; the backend finds it at `CHYCODE_TEAM_URL` (default `http://127.0.0.1:8090`).
+
 ## Skills
 
 Skills are reusable instruction packages, in the same shape as Claude's Agent Skills: a folder with a `SKILL.md` (front matter with `name` and `description`, then the instructions) and any extra files the instructions point to.

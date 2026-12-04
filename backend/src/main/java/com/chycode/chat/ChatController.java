@@ -2,6 +2,7 @@ package com.chycode.chat;
 
 import com.chycode.agent.AgentEvent;
 import com.chycode.agent.AgentService;
+import com.chycode.team.TeamAgentService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.MediaType;
@@ -23,19 +24,24 @@ import tools.jackson.databind.json.JsonMapper;
 public class ChatController {
 
     private final AgentService agent;
+    private final TeamAgentService team;
     private final JsonMapper json;
 
-    public ChatController(AgentService agent, JsonMapper json) {
+    public ChatController(AgentService agent, TeamAgentService team, JsonMapper json) {
         this.agent = agent;
+        this.team = team;
         this.json = json;
     }
 
-    public record ChatRequest(@NotBlank String message) {
+    /** mode: "single" (default) runs the Spring AI agent; "team" runs the Strands agent team in agents/. */
+    public record ChatRequest(@NotBlank String message, String mode) {
     }
 
     @PostMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<ServerSentEvent<String>> stream(@PathVariable String projectId, @Valid @RequestBody ChatRequest request) {
-        return agent.stream(projectId, request.message())
-                .map(event -> ServerSentEvent.builder(json.writeValueAsString(event)).build());
+        Flux<String> events = "team".equalsIgnoreCase(request.mode())
+                ? team.stream(projectId, request.message())
+                : agent.stream(projectId, request.message()).map(json::writeValueAsString);
+        return events.map(event -> ServerSentEvent.builder(event).build());
     }
 }

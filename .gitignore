@@ -5,3 +5,8 @@ target/
 .idea/
 .vscode/
 *.log
+# Python (agents/)
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/

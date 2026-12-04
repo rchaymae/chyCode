@@ -49,6 +49,9 @@ export interface Skill {
   source: 'builtin' | 'project';
 }
 
+/** single: the Spring AI agent. team: the Strands agent team (planner, coder, reviewer) in agents/. */
+export type AgentMode = 'single' | 'team';
+
 export type SpecKind = 'requirements' | 'design' | 'tasks';
 
 export interface SpecDoc {

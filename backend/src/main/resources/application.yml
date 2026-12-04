@@ -44,6 +44,11 @@ chycode:
     seed-demo: true                          # fill an empty "demo" project with sample files on startup
   agent:
     memory-messages: 20
+  team:
+    # The Strands agent team (agents/ folder, a Python service). Used when the chat is in Team mode.
+    url: ${CHYCODE_TEAM_URL:http://127.0.0.1:8090}
+    # How the agents service reaches this backend for tools. Empty = http://127.0.0.1:<server port>.
+    callback-url: ${CHYCODE_TEAM_CALLBACK_URL:}
   cors:
     allowed-origins: ${CHYCODE_ALLOWED_ORIGINS:http://localhost:4200}
   crypto:

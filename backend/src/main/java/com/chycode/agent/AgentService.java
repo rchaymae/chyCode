@@ -41,7 +41,7 @@ public class AgentService {
     public Flux<AgentEvent> stream(String projectId, String message) {
         return Flux.create(sink -> {
             AgentRun run = new AgentRun(projectId, sink::next);
-            String system = prompts.system(projectId) + invokedSkill(run, message);
+            String system = prompts.system(projectId) + invokedSkill(skills, run, message);
             Disposable model = chatClients.current().prompt()
                     .system(system)
                     .user(message)
@@ -72,7 +72,7 @@ public class AgentService {
      * "/name rest of the message" runs the skill called name: its instructions go into this turn's
      * system prompt, and the UI shows it as a step.
      */
-    private String invokedSkill(AgentRun run, String message) {
+    public static String invokedSkill(SkillService skills, AgentRun run, String message) {
         if (skills == null) return "";
         SkillDetail skill = skills.invoked(run.projectId(), message == null ? null : message.strip());
         if (skill == null) return "";

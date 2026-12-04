@@ -65,7 +65,13 @@
     (input)="draft.set($any($event.target).value)"
     (keydown)="onKey($event)"></textarea>
   <div class="row">
-    <span class="hint">Enter to send · Shift+Enter for a new line · /name runs a skill</span>
+    <div class="mode" role="radiogroup" aria-label="Who answers">
+      <button type="button" role="radio" [attr.aria-checked]="chat.mode() === 'single'" [class.on]="chat.mode() === 'single'"
+        [disabled]="chat.busy()" title="One agent does the whole task" (click)="chat.setMode('single')">Single agent</button>
+      <button type="button" role="radio" [attr.aria-checked]="chat.mode() === 'team'" [class.on]="chat.mode() === 'team'"
+        [disabled]="chat.busy()" title="Strands agent team: a planner, a coder and a reviewer" (click)="chat.setMode('team')">Team</button>
+    </div>
+    <span class="hint">/name runs a skill</span>
     @if (chat.busy()) {
       <button type="button" class="btn" (click)="chat.stop()">Stop</button>
     } @else {

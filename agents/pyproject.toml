@@ -1,0 +1,27 @@
+[project]
+name = "chycode-agents"
+version = "0.1.0"
+description = "chyCode's agent team, built with Strands Agents. The Java backend streams its runs to the chat."
+requires-python = ">=3.11"
+dependencies = [
+    "strands-agents[ollama,anthropic,openai]>=1.69",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+chycode-agents = "chycode_agents.app:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["chycode_agents"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

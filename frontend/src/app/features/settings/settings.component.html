@@ -13,10 +13,17 @@
       </select>
     </div>
 
-    <div class="field">
-      <label for="url">Server address</label>
-      <input id="url" type="url" [value]="draft().baseUrl" (input)="set('baseUrl', $any($event.target).value)">
-    </div>
+    @if (isBedrock()) {
+      <div class="field">
+        <label for="url">AWS region</label>
+        <input id="url" type="text" placeholder="us-east-1" [value]="draft().baseUrl" (input)="set('baseUrl', $any($event.target).value)">
+      </div>
+    } @else {
+      <div class="field">
+        <label for="url">Server address</label>
+        <input id="url" type="url" [value]="draft().baseUrl" (input)="set('baseUrl', $any($event.target).value)">
+      </div>
+    }
 
     <div class="field">
       <label for="model">Model name</label>
@@ -28,6 +35,14 @@
         <label for="key">API key</label>
         <input id="key" type="password" autocomplete="off" [value]="draft().apiKey" (input)="set('apiKey', $any($event.target).value)">
       </div>
+    }
+
+    @if (isBedrock()) {
+      <p class="hint">
+        No key here: the backend uses the AWS credentials of the machine it runs on
+        (<code>aws configure</code>, <code>aws sso login</code>, or the <code>AWS_*</code> environment variables).
+        Use an inference profile ID as the model, such as <code>global.anthropic.claude-opus-5-5</code>.
+      </p>
     }
 
     <div class="actions">

@@ -12,6 +12,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.ai.anthropic.AnthropicChatModel;
+import org.springframework.ai.bedrock.converse.BedrockProxyChatModel;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.chat.model.ChatModel;
@@ -47,6 +48,11 @@ class LlmUnitTest {
         assertThat(LlmSettingsService.normalizeBaseUrl(Provider.OLLAMA, null)).isEqualTo("http://localhost:11434");
         assertThatThrownBy(() -> LlmSettingsService.normalizeBaseUrl(Provider.OLLAMA, "file:///etc/passwd"))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThat(LlmSettingsService.normalizeBaseUrl(Provider.BEDROCK, " EU-West-3 ")).isEqualTo("eu-west-3");
+        assertThat(LlmSettingsService.normalizeBaseUrl(Provider.BEDROCK, "")).isEqualTo("us-east-1");
+        assertThat(LlmSettingsService.normalizeBaseUrl(Provider.BEDROCK, "us-gov-west-1")).isEqualTo("us-gov-west-1");
+        assertThatThrownBy(() -> LlmSettingsService.normalizeBaseUrl(Provider.BEDROCK, "https://bedrock.example.com"))
+                .hasMessageContaining("AWS region");
     }
 
     @Test
@@ -57,7 +63,7 @@ class LlmUnitTest {
         ObjectProvider<org.springframework.ai.model.tool.ToolCallingManager> tools = mock(ObjectProvider.class);
         when(tools.getIfAvailable(org.mockito.ArgumentMatchers.any())).thenAnswer(i ->
                 org.springframework.ai.model.tool.ToolCallingManager.builder().build());
-        ChatClientFactory factory = new ChatClientFactory(fallback, MessageWindowChatMemory.builder().build(), settings, tools);
+        ChatClientFactory factory = new ChatClientFactory(fallback, MessageWindowChatMemory.builder().build(), settings, tools, "");
 
         when(settings.resolved()).thenReturn(Optional.empty());
         ChatClient a = factory.current();
@@ -74,6 +80,9 @@ class LlmUnitTest {
                 .isInstanceOf(AnthropicChatModel.class);
         assertThat(factory.build(new ResolvedSettings(Provider.OLLAMA, "http://localhost:11434", "llama3.1", null)))
                 .isInstanceOf(OllamaChatModel.class);
+        // Builds without AWS credentials: they are looked up only when a request is sent.
+        assertThat(factory.build(new ResolvedSettings(Provider.BEDROCK, "us-east-1", "global.anthropic.claude-opus-5-5", null)))
+                .isInstanceOf(BedrockProxyChatModel.class);
         assertThat(openai.toString()).doesNotContain("sk-x");
     }
 }

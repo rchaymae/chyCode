@@ -77,6 +77,9 @@ public class LlmSettingsService {
         if (!provider.needsKey() && (apiKey == null || apiKey.isBlank())) {
             encryptedKey = null; // Ollama: do not keep a key from an earlier provider
         }
+        if (provider == Provider.BEDROCK) {
+            encryptedKey = null; // AWS credentials come from the default credential chain, never from the UI
+        }
 
         String cleanModel = model.strip();
         String keyToStore = encryptedKey;
@@ -86,7 +89,17 @@ public class LlmSettingsService {
         return view();
     }
 
+    private static final java.util.regex.Pattern AWS_REGION = java.util.regex.Pattern.compile("[a-z]{2}(-[a-z]+)+-\\d+");
+
     static String normalizeBaseUrl(Provider provider, String baseUrl) {
+        if (provider == Provider.BEDROCK) {
+            // For Bedrock this field is the AWS region, such as us-east-1.
+            String region = baseUrl == null || baseUrl.isBlank() ? provider.defaultBaseUrl() : baseUrl.strip().toLowerCase(java.util.Locale.ROOT);
+            if (!AWS_REGION.matcher(region).matches()) {
+                throw new IllegalArgumentException("For Bedrock, enter an AWS region such as us-east-1");
+            }
+            return region;
+        }
         String url = baseUrl == null || baseUrl.isBlank() ? provider.defaultBaseUrl() : baseUrl.strip();
         URI uri;
         try {

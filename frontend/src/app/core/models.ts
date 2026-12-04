@@ -60,7 +60,7 @@ export interface SpecDoc {
   approved: boolean;
 }
 
-export type Provider = 'ollama' | 'openai' | 'anthropic';
+export type Provider = 'ollama' | 'openai' | 'anthropic' | 'bedrock';
 
 export interface LlmSettings {
   provider: Provider;

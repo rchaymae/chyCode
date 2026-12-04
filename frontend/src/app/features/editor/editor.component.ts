@@ -60,15 +60,19 @@ export class EditorComponent {
     effect(() => {
       if (!this.ready()) return;
       const change = this.store.reviewing();
-      this.diffModels.forEach(m => m.dispose());
+      // Detach the old models before disposing them: Monaco errors if a model is disposed while still shown.
+      const old = this.diffModels;
       this.diffModels = [];
-      if (!change) { this.diffEditor.setModel(null); return; }
-
-      const lang = languageFor(change.path);
-      const original = this.monaco.editor.createModel(change.before, lang);
-      const modified = this.monaco.editor.createModel(change.after, lang);
-      this.diffModels = [original, modified];
-      this.diffEditor.setModel({ original, modified });
+      if (!change) {
+        this.diffEditor.setModel(null);
+      } else {
+        const lang = languageFor(change.path);
+        const original = this.monaco.editor.createModel(change.before, lang);
+        const modified = this.monaco.editor.createModel(change.after, lang);
+        this.diffModels = [original, modified];
+        this.diffEditor.setModel({ original, modified });
+      }
+      old.forEach(m => m.dispose());
     });
   }
 

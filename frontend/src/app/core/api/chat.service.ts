@@ -4,6 +4,7 @@ import { AgentEvent } from '../models';
 import { MOCK_FILES } from '../mock/mock-data';
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+let mockRuns = 0;
 
 /**
  * Streams the agent's work for one user message.
@@ -49,16 +50,18 @@ export class ChatService {
   /** Fake agent so the UI can be explored without the backend. */
   private async mockStream(message: string, onEvent: (e: AgentEvent) => void, signal?: AbortSignal): Promise<void> {
     const guard = () => { if (signal?.aborted) throw new DOMException('Aborted', 'AbortError'); };
+    // Ids must be unique across runs, like the backend's: the UI keeps changes from earlier messages.
+    const run = `r${++mockRuns}`;
     const say = async (text: string) => {
       for (const word of text.split(/(\s+)/)) { guard(); onEvent({ type: 'token', text: word }); await sleep(18); }
     };
 
     await say('Let me look at the current service first. ');
-    onEvent({ type: 'tool_call', id: 's1', tool: 'read_file', summary: 'Read src/todo.service.ts' });
+    onEvent({ type: 'tool_call', id: `${run}-s1`, tool: 'read_file', summary: 'Read src/todo.service.ts' });
     await sleep(500); guard();
-    onEvent({ type: 'tool_result', id: 's1', ok: true, output: '24 lines' });
+    onEvent({ type: 'tool_result', id: `${run}-s1`, ok: true, output: '24 lines' });
 
-    onEvent({ type: 'tool_call', id: 's2', tool: 'write_file', summary: 'Edit src/todo.service.ts' });
+    onEvent({ type: 'tool_call', id: `${run}-s2`, tool: 'write_file', summary: 'Edit src/todo.service.ts' });
     await sleep(600); guard();
 
     const before = MOCK_FILES['src/todo.service.ts'];
@@ -71,8 +74,8 @@ export class ChatService {
 
   list(): Todo[] {`,
     );
-    onEvent({ type: 'change', change: { id: 'c1', path: 'src/todo.service.ts', before, after, status: 'pending' } });
-    onEvent({ type: 'tool_result', id: 's2', ok: true, output: 'Waiting for your review' });
+    onEvent({ type: 'change', change: { id: `${run}-c1`, path: 'src/todo.service.ts', before, after, status: 'pending' } });
+    onEvent({ type: 'tool_result', id: `${run}-s2`, ok: true, output: 'Waiting for your review' });
 
     await say(`I added a complete(id) method to TodoService for "${message.slice(0, 60)}". Review the change and accept it to apply it.`);
     onEvent({ type: 'done' });

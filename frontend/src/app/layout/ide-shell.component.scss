@@ -23,7 +23,7 @@
 .explorer { grid-row: 1; border-right: 1px solid var(--line); }
 
 .center {
-  grid-row: 1; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; min-width: 0;
+  grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; min-width: 0;
   &.with-terminal { grid-template-rows: minmax(0, 1fr) 240px; }
 }
 

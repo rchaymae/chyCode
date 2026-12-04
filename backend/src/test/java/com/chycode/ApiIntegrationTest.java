@@ -175,6 +175,18 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.hasApiKey").value(false));
         assertThat(settings.resolved().orElseThrow().provider()).isEqualTo(Provider.OLLAMA);
 
+        // Bedrock: the address field is the AWS region, and nothing secret is ever stored.
+        mvc.perform(put("/api/llm-settings").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"provider\":\"bedrock\",\"baseUrl\":\"eu-west-3\",\"model\":\"global.anthropic.claude-opus-5-5\",\"apiKey\":\"AKIA-should-not-be-kept\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.provider").value("bedrock"))
+                .andExpect(jsonPath("$.baseUrl").value("eu-west-3"))
+                .andExpect(jsonPath("$.hasApiKey").value(false));
+        assertThat(settingsRepository.current().orElseThrow().getApiKeyEncrypted()).isNull();
+        mvc.perform(put("/api/llm-settings").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"provider\":\"bedrock\",\"baseUrl\":\"https://example.com\",\"model\":\"x\"}"))
+                .andExpect(status().isBadRequest());
+
         mvc.perform(put("/api/llm-settings").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"provider\":\"gemini\",\"model\":\"x\"}"))
                 .andExpect(status().isBadRequest());

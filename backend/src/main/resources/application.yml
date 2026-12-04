@@ -44,6 +44,11 @@ chycode:
     seed-demo: true                          # fill an empty "demo" project with sample files on startup
   agent:
     memory-messages: 20
+  bedrock:
+    # Optional: the ~/.aws profile to use for Bedrock (for example one set up with `aws sso login`).
+    # Empty uses the AWS default credential chain, which also honours AWS_PROFILE.
+    # Never put access keys here: they belong in your environment or ~/.aws, outside the repo.
+    aws-profile: ${CHYCODE_AWS_PROFILE:}
   cors:
     allowed-origins: ${CHYCODE_ALLOWED_ORIGINS:http://localhost:4200}
   crypto:

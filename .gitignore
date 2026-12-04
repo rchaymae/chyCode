@@ -5,3 +5,13 @@ target/
 .idea/
 .vscode/
 *.log
+
+# Local secrets: never commit these (AWS keys belong in ~/.aws or your shell environment)
+.env
+.env.*
+!.env.example
+*.pem
+.aws/
+aws-credentials*
+application-local.yml
+application-local.properties

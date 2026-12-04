@@ -19,6 +19,7 @@ export class SettingsComponent {
   protected readonly saved = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly needsKey = computed(() => PROVIDER_DEFAULTS[this.draft().provider].needsKey);
+  protected readonly isBedrock = computed(() => this.draft().provider === 'bedrock');
 
   protected setProvider(provider: Provider): void {
     const d = PROVIDER_DEFAULTS[provider];

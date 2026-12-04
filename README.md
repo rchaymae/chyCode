@@ -43,10 +43,30 @@ Settings (environment variables, defaults in `backend/src/main/resources/applica
 | `SERVER_ADDRESS` | `127.0.0.1` | The API only listens locally by default, since the terminal runs commands |
 | `CHYCODE_AUTH_ENABLED` | `false` | Require a JWT on every API call (turn on once the UI has a login page) |
 | `CHYCODE_JWT_SECRET` | random per start | HS256 secret for tokens, at least 32 characters |
+| `CHYCODE_AWS_PROFILE` | empty | `~/.aws` profile used for Amazon Bedrock; empty means the AWS default chain (which also reads `AWS_PROFILE`) |
 
 To try the real backend from the UI, set `mock: false` in `frontend/src/app/core/config.ts`. A `demo` project with the same sample files as sample mode is created on first start.
 
-The model in `application.yml` is only the default: saving the Settings page (`PUT /api/llm-settings`) switches the agent to Ollama, OpenAI or Anthropic right away. The API key is stored encrypted and never sent back to the browser.
+The model in `application.yml` is only the default: saving the Settings page (`PUT /api/llm-settings`) switches the agent to Ollama, OpenAI, Anthropic or Amazon Bedrock right away. The API key is stored encrypted and never sent back to the browser.
+
+### Amazon Bedrock without putting credentials in the repo
+
+chyCode never stores AWS credentials and never asks for them in the UI. The backend uses the AWS SDK for Java's
+**default credential chain**, so the keys stay on your machine, outside this repository:
+
+1. In the AWS console, enable access to the Anthropic models in Bedrock for your region, and give your IAM user or role
+   `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream`.
+2. Give the backend credentials in one of these ways (the chain tries them in this order):
+   - Environment variables in the shell that starts the backend: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` for temporary keys).
+   - A profile in `~/.aws/credentials` from `aws configure`, or an IAM Identity Center profile from `aws configure sso` then `aws sso login`.
+     Pick the profile with `AWS_PROFILE=<name>` or `CHYCODE_AWS_PROFILE=<name>`.
+   - On AWS (EC2, ECS, EKS), the instance or task role. Nothing to configure.
+3. In chyCode's Settings page, choose **Amazon Bedrock**, enter the AWS region (for example `us-east-1`) and an inference
+   profile ID as the model, for example `global.anthropic.claude-opus-5-5` (`us.`, `eu.` and so on keep traffic in one geography).
+   `aws bedrock list-inference-profiles --region us-east-1` lists the IDs you can call.
+
+Check your setup with `aws sts get-caller-identity` before starting the backend. If you keep variables in a `.env` file,
+it is already ignored by git (see `.gitignore`); never put keys in `application.yml`.
 
 The agent can list folders, read files and search the project. When it wants to change a file it only **proposes** the change: the stream sends a `change` event with the before and after content, and nothing is written until you accept it in the UI (which saves it through `PUT /files`).
 

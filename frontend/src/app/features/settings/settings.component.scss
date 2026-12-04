@@ -7,3 +7,4 @@ h1 { margin: 20px 0 6px; font-size: 24px; font-weight: 600; }
 .actions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
 .ok { color: var(--add); }
 .bad { color: var(--remove); }
+.hint { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.5; code { font-size: 12px; } }

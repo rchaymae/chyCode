@@ -6,10 +6,13 @@ import { LlmSettings, Provider } from '../models';
 
 const KEY = 'chycode.llm';
 
+// For Bedrock, baseUrl holds the AWS region: the backend signs requests with the AWS credentials of the
+// machine it runs on (env vars, ~/.aws profile or SSO), so no key is ever typed here or stored.
 export const PROVIDER_DEFAULTS: Record<Provider, { label: string; baseUrl: string; model: string; needsKey: boolean }> = {
   ollama: { label: 'Ollama (local)', baseUrl: 'http://localhost:11434', model: 'llama3.1', needsKey: false },
   openai: { label: 'OpenAI', baseUrl: 'https://api.openai.com', model: 'gpt-4o', needsKey: true },
   anthropic: { label: 'Anthropic', baseUrl: 'https://api.anthropic.com', model: 'claude-sonnet-4-5', needsKey: true },
+  bedrock: { label: 'Amazon Bedrock', baseUrl: 'us-east-1', model: 'global.anthropic.claude-opus-5-5', needsKey: false },
 };
 
 @Injectable({ providedIn: 'root' })

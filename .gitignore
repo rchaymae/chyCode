@@ -5,6 +5,11 @@ target/
 .idea/
 .vscode/
 *.log
+# Python (agents/)
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
 
 # Local secrets: never commit these (AWS keys belong in ~/.aws or your shell environment)
 .env

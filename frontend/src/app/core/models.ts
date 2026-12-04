@@ -42,6 +42,16 @@ export type AgentEvent =
   | { type: 'error'; message: string }
   | { type: 'done' };
 
+/** A reusable instruction package the agent loads when a task matches it (GET /projects/{id}/skills). */
+export interface Skill {
+  name: string;
+  description: string;
+  source: 'builtin' | 'project';
+}
+
+/** single: the Spring AI agent. team: the Strands agent team (planner, coder, reviewer) in agents/. */
+export type AgentMode = 'single' | 'team';
+
 export type SpecKind = 'requirements' | 'design' | 'tasks';
 
 export interface SpecDoc {

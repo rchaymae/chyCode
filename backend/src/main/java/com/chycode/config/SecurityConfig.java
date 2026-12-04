@@ -37,6 +37,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/error").permitAll()
+                        // the agents service calls back here; TeamToolController checks the run token itself
+                        .requestMatchers("/api/projects/*/agent/tools", "/api/projects/*/agent/tools/*").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.bearerTokenResolver(tokens).jwt(j -> j.decoder(jwt.decoder())))
                 .build();

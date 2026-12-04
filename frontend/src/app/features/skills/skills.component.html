@@ -1,0 +1,28 @@
+<div class="body">
+  <p class="intro">
+    Skills are instructions the agent loads when your request matches them. Run one directly with
+    <code>/name</code> in the chat. Add your own in <code>.chycode/skills/&lt;name&gt;/SKILL.md</code>.
+  </p>
+
+  @if (error()) { <p class="error">{{ error() }}</p> }
+
+  <ul class="list">
+    @for (s of skills(); track s.name) {
+      <li>
+        <div class="head">
+          <span class="name">/{{ s.name }}</span>
+          <span class="source" [class.project]="s.source === 'project'">{{ s.source === 'project' ? 'Project' : 'Built-in' }}</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn ghost" (click)="useSkill.emit(s.name)">Use</button>
+        </div>
+        <p class="desc">{{ s.description }}</p>
+      </li>
+    } @empty {
+      @if (!error()) { <li class="empty">No skills yet.</li> }
+    }
+  </ul>
+
+  <div class="actions">
+    <button type="button" class="btn" (click)="createWithAgent()">Create a skill with the agent</button>
+  </div>
+</div>

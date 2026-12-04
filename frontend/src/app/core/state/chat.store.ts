@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ChatService } from '../api/chat.service';
 import { API_CONFIG } from '../config';
-import { AgentEvent, ChatMessage, ProposedChange } from '../models';
+import { AgentEvent, AgentMode, ChatMessage, ProposedChange } from '../models';
 import { WorkspaceStore } from './workspace.store';
 
 let counter = 0;
@@ -14,6 +14,10 @@ export class ChatStore {
 
   readonly messages = signal<ChatMessage[]>([]);
   readonly busy = signal(false);
+  /** The message being typed; other panels can fill it, e.g. with /skill-name. */
+  readonly draft = signal('');
+  /** Who answers: the single agent or the Strands agent team. Kept across reloads. */
+  readonly mode = signal<AgentMode>(localStorage.getItem('chycode.agentMode') === 'team' ? 'team' : 'single');
   private abort?: AbortController;
 
   constructor() {
@@ -47,7 +51,7 @@ export class ChatStore {
     this.abort = new AbortController();
 
     try {
-      await this.chat.stream(prompt, e => this.apply(assistantId, e), this.abort.signal);
+      await this.chat.stream(prompt, this.mode(), e => this.apply(assistantId, e), this.abort.signal);
     } catch (err) {
       if ((err as Error).name !== 'AbortError') {
         this.patch(assistantId, m => ({ ...m, error: (err as Error).message || 'The agent stopped unexpectedly.' }));
@@ -56,6 +60,11 @@ export class ChatStore {
       this.patch(assistantId, m => ({ ...m, streaming: false }));
       this.busy.set(false);
     }
+  }
+
+  setMode(mode: AgentMode): void {
+    this.mode.set(mode);
+    localStorage.setItem('chycode.agentMode', mode);
   }
 
   stop(): void {

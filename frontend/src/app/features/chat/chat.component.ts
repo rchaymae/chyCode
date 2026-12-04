@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, viewChild } from '@angular/core';
 import { ChatStore } from '../../core/state/chat.store';
 import { WorkspaceStore } from '../../core/state/workspace.store';
 import { ProposedChange } from '../../core/models';
@@ -21,7 +21,7 @@ export class ChatComponent {
   protected readonly chat = inject(ChatStore);
   protected readonly workspace = inject(WorkspaceStore);
   protected readonly suggestions = SUGGESTIONS;
-  protected readonly draft = signal('');
+  protected readonly draft = this.chat.draft;
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
 

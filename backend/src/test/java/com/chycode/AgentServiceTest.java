@@ -14,8 +14,10 @@ import com.chycode.agent.PromptBuilder;
 import com.chycode.agent.tools.ListDirectoryTool;
 import com.chycode.agent.tools.ReadFileTool;
 import com.chycode.agent.tools.SearchTool;
+import com.chycode.agent.tools.SkillTools;
 import com.chycode.agent.tools.WriteFileTool;
 import com.chycode.llm.ChatClientFactory;
+import com.chycode.skill.SkillService;
 import com.chycode.workspace.DiffService;
 import com.chycode.workspace.FileService;
 import com.chycode.workspace.PathGuard;
@@ -134,6 +136,30 @@ class AgentServiceTest {
     }
 
     @Test
+    void skillsAreListedAndTheAgentCanLoadOne() {
+        turns.add(List.of(toolCall("use_skill", "{\"name\":\"code-review\"}"), finish()));
+        turns.add(List.of(text("Reviewed."), finish()));
+
+        List<AgentEvent> events = run("review todo.ts");
+
+        assertThat(requests.get(0)).contains("# Skills").contains("- code-review:").contains("use_skill");
+        assertThat(((ToolCall) events.get(0)).summary()).isEqualTo("Use skill code-review");
+        assertThat(((ToolResult) events.get(1)).ok()).isTrue();
+        assertThat(requests.get(1)).contains("# Skill: code-review").contains("checklist.md");
+    }
+
+    @Test
+    void slashCommandPutsTheSkillInThisTurnsPrompt() {
+        turns.add(List.of(text("Here are tests."), finish()));
+
+        List<AgentEvent> events = run("/write-tests for src/todo.ts");
+
+        assertThat(((ToolCall) events.get(0)).summary()).isEqualTo("Use skill write-tests");
+        assertThat(events.get(2)).isEqualTo(new Token("Here are tests."));
+        assertThat(requests.get(0)).contains("The user invoked the skill").contains("Find how the project tests today");
+    }
+
+    @Test
     void unreachableModelEndsWithErrorThenDone() {
         ollama.stop(0);
 
@@ -165,11 +191,12 @@ class AgentServiceTest {
                     .ollamaApi(api)
                     .options(OllamaChatOptions.builder().model("test-model").build())
                     .build();
+            SkillService skills = new SkillService(files);
             PromptBuilder prompts = new PromptBuilder(new ByteArrayResource(
-                    "You are chyCode in {projectId}.".getBytes(StandardCharsets.UTF_8)));
+                    "You are chyCode in {projectId}.".getBytes(StandardCharsets.UTF_8)), null, skills);
             agent = new AgentService(new ChatClientFactory(model, MessageWindowChatMemory.builder().build()), prompts,
                     new ReadFileTool(files), new ListDirectoryTool(files), new SearchTool(files),
-                    new WriteFileTool(files, new DiffService()));
+                    new WriteFileTool(files, new DiffService()), new SkillTools(skills), skills);
         }
         return agent;
     }

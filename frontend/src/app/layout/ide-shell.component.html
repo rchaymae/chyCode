@@ -24,9 +24,11 @@
     <div class="agent-tabs" role="tablist">
       <button type="button" role="tab" [attr.aria-selected]="tab() === 'chat'" [class.active]="tab() === 'chat'" (click)="tab.set('chat')">Chat</button>
       <button type="button" role="tab" [attr.aria-selected]="tab() === 'specs'" [class.active]="tab() === 'specs'" (click)="tab.set('specs')">Specs</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'skills'" [class.active]="tab() === 'skills'" (click)="tab.set('skills')">Skills</button>
     </div>
     <chy-chat [hidden]="tab() !== 'chat'" />
     <chy-specs [hidden]="tab() !== 'specs'" (askAgent)="askAgent($event)" />
+    @if (tab() === 'skills') { <chy-skills (useSkill)="useSkill($event)" (askAgent)="askAgent($event)" /> }
   </aside>
 
   <footer class="status">
